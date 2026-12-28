@@ -1,0 +1,3 @@
+# Giữ đúng kiểu xuống dòng kể cả khi tải bằng nút Download ZIP
+*.bat text eol=crlf
+*.sh  text eol=lf

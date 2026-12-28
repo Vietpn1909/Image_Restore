@@ -9,7 +9,7 @@ phục chế ảnh chân dung cũ trên máy cá nhân.
 
 - **CPU**: Intel Core i5 (gen 8+) hoặc tương đương.
 - **RAM**: 8 GB.
-- **Ổ cứng**: 5 GB trống cho mô hình và môi trường.
+- **Ổ cứng**: 10 GB trống cho mô hình và môi trường.
 - **GPU (tùy chọn nhưng khuyến nghị)**: NVIDIA với $\geq 4$ GB VRAM.
 
 ### Phần cứng khuyến nghị
@@ -25,15 +25,28 @@ phục chế ảnh chân dung cũ trên máy cá nhân.
 
 ## 2. Cài đặt môi trường
 
+### Bước 1 — Tải mã nguồn
+
+```bash
+git clone https://github.com/Vietpn1909/Image_Restore.git
+cd Image_Restore
+```
+
+Không có git thì bấm **Code → Download ZIP** trên trang GitHub rồi giải nén.
+
 ### Cách nhanh (Windows) — một lệnh
 
+Cài [Python 3.11](https://www.python.org/downloads/release/python-3119/) trước (giữ mục
+"py launcher" khi cài), rồi mở terminal trong thư mục dự án:
+
 ```bat
-setup_env.bat
+.\setup_env.bat
 ```
 
 Script tạo `venv` bằng Python 3.11, cài torch 2.11 + CUDA 12.8, cài basicsr đúng cách,
 cài `requirements.txt` rồi vá lỗi import của basicsr. Chạy `setup_env.bat --force` để
-xóa và tạo lại venv. Xong thì chuyển sang Mục 3. Các bước 2–5 dưới đây là cách cài thủ công.
+xóa và tạo lại venv. Máy không có GPU NVIDIA vẫn dùng
+được lệnh này, demo sẽ tự chạy bằng CPU. Xong thì chuyển sang Mục 4. Các bước 2–5 dưới đây là cách cài thủ công.
 
 
 ### Bước 2 — Tạo môi trường ảo Python
@@ -41,14 +54,14 @@ xóa và tạo lại venv. Xong thì chuyển sang Mục 3. Các bước 2–5 d
 **Với conda** (khuyến nghị):
 
 ```bash
-conda create -n vnrestore python=3.10 -y
+conda create -n vnrestore python=3.11 -y
 conda activate vnrestore
 ```
 
 **Với venv**:
 
 ```bash
-python -m venv venv
+python3.11 -m venv venv      # Windows: py -3.11 -m venv venv
 # Linux/macOS
 source venv/bin/activate
 # Windows PowerShell
@@ -74,6 +87,7 @@ pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytor
 `setup.py` của basicsr import torch, nên phải cài nó trước với `--no-build-isolation`:
 
 ```bash
+pip install --upgrade pip setuptools wheel
 pip install --no-build-isolation basicsr==1.4.2
 pip install -r requirements.txt
 ```
@@ -86,85 +100,59 @@ Phiên bản `basicsr 1.4.2` import một module đã bị xóa khỏi `torchvis
 chạy đoạn lệnh sau để vá:
 
 ```bash
-python -c "
-import glob, os
-for f in glob.glob('**/basicsr/data/degradations.py', recursive=True):
-    with open(f) as fp:
-        c = fp.read()
-    if 'torchvision.transforms.functional_tensor' in c:
-        with open(f, 'w') as fp:
-            fp.write(c.replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'))
-        print(f'Patched {f}')
-"
+python -c "import importlib.util as u, pathlib as p; f = p.Path(u.find_spec('basicsr').submodule_search_locations[0], 'data', 'degradations.py'); t = f.read_text(encoding='utf-8'); f.write_text(t.replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'), encoding='utf-8'); print('Patched', f)"
 ```
 
 ## 3. Tải mô hình đã huấn luyện
 
-Đọc chi tiết hướng dẫn tải trong `checkpoints/README.md`. Tóm tắt:
+Trên Windows, `run_demo.bat` tự tải trong lần chạy đầu nên có thể bỏ qua mục này.
+Các trường hợp khác, chạy:
 
 ```bash
-# Cài Kaggle CLI và đặt API token vào ~/.kaggle/kaggle.json
-pip install kaggle
-
-# Tải pretrained backbones + Stage 3 final (cần thiết cho demo)
-kaggle datasets download mrtaintou/vn-pretrained-model-gan-v1 -p checkpoints/pretrained/
-kaggle datasets download mrtaintou/vn-stage3-final-completed   -p checkpoints/stage3/
-
-cd checkpoints/pretrained && unzip -o vn-pretrained-model-gan-v1.zip && cd ../..
-cd checkpoints/stage3     && unzip -o vn-stage3-final-completed.zip && cd ../..
+python scripts/download_weights.py
 ```
 
-Sau khi tải, thư mục `checkpoints/` phải có:
-
-```
-checkpoints/
-├── pretrained/RealESRGAN_x4plus.pth
-├── pretrained/GFPGANv1.4.pth
-└── stage3/best.pth
-```
+Lệnh này tải khoảng 1.4 GB, không cần tài khoản. File đã có thì được giữ nguyên, nên có thể
+chạy lại nếu bị rớt mạng. Danh sách file và link tải tay: `checkpoints/README.md`.
 
 ## 4. Chạy demo
 
 ### Cách 1 — Demo qua giao diện web Gradio (khuyến nghị)
 
-Trên Windows, chạy `run_demo.bat` (tự mở trình duyệt). Dùng `run_demo.bat public` nếu cần
+Trên Windows, chạy `.\run_demo.bat` (tự mở trình duyệt). Dùng `.\run_demo.bat public` nếu cần
 thêm link public qua Cloudflare (cần cài `cloudflared`). Hoặc chạy thủ công:
 
 ```bash
-# Windows cần PYTHONUTF8=1, nếu không script lỗi khi in ký tự tiếng Việt / "✓"
+# Windows cần đặt PYTHONUTF8=1 trước, nếu không script lỗi khi in ký tự tiếng Việt / "✓"
 python scripts/demo_gradio.py
 ```
 
-Sau khi khởi động, mở trình duyệt và truy cập `http://localhost:7860`. Giao diện
-cho phép:
+Sau khi khởi động, mở trình duyệt và truy cập `http://localhost:7860`.
 
-1. Tải ảnh chân dung cũ cần phục chế (kéo thả hoặc bấm chọn).
-2. Tùy chọn mức suy giảm dự đoán (None / Light / Medium / Hard --- để mô hình
-   tự xác định hoặc người dùng gợi ý cho mô hình).
-3. Bấm "Phục chế" và đợi kết quả (1--5 giây tùy phần cứng).
-4. So sánh trực quan ảnh gốc và ảnh sau phục chế bên cạnh nhau.
-5. Tải ảnh đã phục chế về máy.
+**Tab "Phục chế ảnh"**
 
-### Cách 2 — Demo qua dòng lệnh (cho người dùng kỹ thuật)
+1. Tải ảnh chân dung lên. Nên cắt sát khuôn mặt và gần vuông, vì ảnh luôn được đưa về
+   256×256 khi xử lý.
+2. Chọn phương pháp: Stage 3 (đề xuất), Stage 2, GFPGAN gốc hoặc Real-ESRGAN gốc.
+3. Bấm "Phục chế". Lần đầu chọn mỗi phương pháp mất thêm vài giây để nạp mô hình. Sau đó mỗi
+   ảnh 256×256 mất dưới 1 giây trên RTX 5070 Ti, khoảng 4 giây khi chạy bằng CPU của cùng máy.
 
-```bash
-python scripts/inference.py \
-    --input  duong_dan/anh_cua_ban.jpg \
-    --output ket_qua/anh_phuc_che.jpg \
-    --ckpt   checkpoints/stage3/best.pth
-```
+**Tab "Tạo ảnh LQ"**: không có sẵn ảnh cũ thì tải lên một ảnh chân dung rõ nét, chọn mức
+hỏng, tải ảnh hỏng về rồi đưa sang tab phục chế.
 
-### Cách 3 — Đánh giá định lượng trên tập test
+### Cách 2 — Đánh giá định lượng trên tập test
 
 ```bash
 python scripts/evaluate_pipeline.py \
-    --ckpt checkpoints/stage3/best.pth \
-    --test_dir data/test_synthetic/celeba_hq_val \
-    --output_dir results/eval_stage3
+    --stage2 checkpoints/stage2/best.pth \
+    --stage3 checkpoints/stage3/best.pth \
+    --gfpgan checkpoints/pretrained/GFPGANv1.4.pth \
+    --test_dir duong_dan/celeba_hq_256 \
+    --output_dir results/eval
 ```
 
-Kết quả gồm bảng metric (PSNR, SSIM, LPIPS, ID-similarity) và bảng LaTeX được
-ghi vào `results/eval_stage3/`.
+Tập ảnh CelebA-HQ không nằm trong repo, cách tải xem `data/README.md`. Kết quả gồm bảng
+metric (PSNR, SSIM, LPIPS, ID-similarity) và bảng LaTeX trong `results/eval/`.
 
 ## 5. Huấn luyện lại từ đầu (tùy chọn)
 
@@ -186,18 +174,16 @@ Chi tiết về cấu hình huấn luyện đầy đủ và các bước tiền 
 
 ## 6. Khắc phục sự cố thường gặp
 
-**Lỗi `CUDA out of memory`**: giảm batch size trong file config (`stage*_*.yaml`),
-hoặc dùng forward path `skip_upsample`, hoặc chuyển sang chế độ CPU.
+**Lỗi `CUDA out of memory`**: khi chạy demo, thêm `--device cpu`; khi huấn luyện, giảm batch size
+trong file config (`stage*_*.yaml`).
 
-**Lỗi import `basicsr.data.degradations`**: chưa thực hiện bước vá ở Mục 2.5,
-quay lại thực hiện rồi restart Python kernel.
+**Lỗi import `basicsr.data.degradations`**: chưa thực hiện Bước 5 ở Mục 2,
+quay lại thực hiện rồi chạy lại demo.
 
-**Lỗi không tải được Kaggle dataset**: kiểm tra file `~/.kaggle/kaggle.json` đã
-đặt đúng vị trí và có quyền 600 (`chmod 600 ~/.kaggle/kaggle.json` trên Linux).
+**Không tải được trọng số**: kiểm tra mạng rồi chạy lại `python scripts/download_weights.py`,
+hoặc tải tay theo link trong `checkpoints/README.md`.
 
-**Kết quả phục chế bị artifact lạ**: thử dùng `forward_full_upsample` thay vì
-`skip_upsample` (chỉnh trong `configs/inference.yaml`), hoặc kiểm tra ảnh đầu vào
-đã được căn khuôn mặt vào giữa chưa.
+**Kết quả phục chế bị méo**: kiểm tra ảnh đầu vào đã cắt gần vuông và khuôn mặt nằm giữa chưa.
 
 **Demo Gradio không mở được**: kiểm tra port 7860 không bị chiếm bởi tiến trình
 khác (`netstat -ano | findstr :7860` trên Windows). Có thể đổi port bằng tham số

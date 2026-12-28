@@ -91,7 +91,8 @@ vn-old-portrait-restoration/
 │   └── utils/
 ├── scripts/
 │   ├── train.py                  # CLI training cho 3 stage
-│   ├── inference.py              # CLI inference end-to-end
+│   ├── demo_gradio.py            # Demo giao diện web
+│   ├── download_weights.py       # Tải toàn bộ trọng số cho demo
 │   ├── evaluate_pipeline.py      # 4 metric: PSNR/SSIM/LPIPS/ID-sim
 │   ├── ablation_A_baseline.py    # Ablation A (mức sàn)
 │   ├── ablation_B_film.py        # Ablation B (no Fusion)
@@ -109,22 +110,31 @@ vn-old-portrait-restoration/
 
 ---
 
-## Quick start
+## Chạy demo
+
+**Windows** (cần [Python 3.11](https://www.python.org/downloads/release/python-3119/) và khoảng 10 GB ổ cứng trống; không bắt buộc có GPU):
+
+```bat
+git clone https://github.com/Vietpn1909/Image_Restore.git
+cd Image_Restore
+.\setup_env.bat
+.\run_demo.bat
+```
+
+`setup_env.bat` cài môi trường, chỉ cần chạy một lần. `run_demo.bat` tự tải trọng số
+trong lần chạy đầu (khoảng 1.4 GB, không cần tài khoản) rồi mở demo tại
+`http://127.0.0.1:7860`.
+
+Linux, macOS và các lỗi thường gặp: xem [HUONG_DAN_CAI_DAT.md](HUONG_DAN_CAI_DAT.md).
+
+## Huấn luyện lại
+
+Cần chuẩn bị dữ liệu theo [data/README.md](data/README.md) và điền đường dẫn trong các file config trước.
 
 ```bash
-# 1. Cài deps
-pip install -r requirements.txt
-
-# 2. Download pretrained weights (Real-ESRGAN + GFPGAN)
-bash scripts/download_pretrained.sh
-
-# 3. Train (3 stage)
 python scripts/train.py --config configs/stage1_warmup.yaml
 python scripts/train.py --config configs/stage2_medium.yaml
 python scripts/train.py --config configs/stage3_hard.yaml
-
-# 4. Inference end-to-end (pipeline v7 auto-detect forward path)
-python scripts/inference.py --input old_photo.jpg --output restored.jpg
 ```
 
 ### Notebook trên Kaggle

@@ -19,8 +19,10 @@ echo.
 
 REM --- Kiem tra file can thiet ---
 if not exist "%PY%" ( echo [LOI] Chua co venv. Chay setup_env.bat truoc. & pause & exit /b 1 )
-if not exist "checkpoints\stage3\best.pth" echo [CANH BAO] Thieu checkpoints\stage3\best.pth - xem checkpoints\README.md
-if not exist "checkpoints\pretrained\GFPGANv1.4.pth" echo [CANH BAO] Thieu checkpoints\pretrained\GFPGANv1.4.pth
+
+REM --- Tai trong so con thieu (lan dau khoang 1.4 GB, cac lan sau bo qua) ---
+"%PY%" scripts\download_weights.py
+if errorlevel 1 ( echo [LOI] Chua tai du trong so. Kiem tra mang roi chay lai run_demo.bat. & pause & exit /b 1 )
 
 REM --- cloudflared: uu tien PATH, sau do thu muc du an ---
 set "CF="

@@ -1,61 +1,37 @@
 # Checkpoints — Hướng dẫn lấy trọng số mô hình
 
-Thư mục này KHÔNG chứa file `.pth` trực tiếp .
-Người dùng tải checkpoint từ Kaggle theo hướng dẫn dưới đây và đặt vào đúng vị trí.
-
-## Cấu trúc thư mục đầy đủ sau khi tải
-
-```
-checkpoints/
-├── pretrained/
-│   ├── RealESRGAN_x4plus.pth      # ~64 MB
-│   └── GFPGANv1.4.pth             # ~340 MB
-├── stage1/
-│   └── best.pth                   # ~5 MB (chỉ Degradation Encoder)
-├── stage2/
-│   └── best.pth                   # ~509 MB (full pipeline, full upsample)
-└── stage3/
-    ├── best.pth                   # ~437 MB (full pipeline, skip upsample)
-    ├── iter_4000.pth              # ~437 MB (checkpoint trung gian)
-    └── final.pth                  # ~437 MB (iteration cuối)
-```
-
-**Tổng dung lượng**: ~2.6 GB.
-
-## Cách tải
-
-### Tải qua giao diện web Kaggle (đơn giản)
-
-Truy cập từng dataset bên dưới, bấm nút **Download** ở góc trên phải, giải nén
-và copy file vào đúng thư mục con tương ứng:
-
-| Dataset Kaggle | Đặt vào | Nội dung |
-|----------------|---------|----------|
-| `mrtaintou/vn-pretrained-model-gan-v1` | `checkpoints/pretrained/` | RealESRGAN_x4plus.pth + GFPGANv1.4.pth |
-| `mrtaintou/stage1-degradation-encoder` | `checkpoints/stage1/` | best.pth |
-| `mrtaintou/stage2-checkpoint-v1` | `checkpoints/stage2/` | best.pth |
-| `mrtaintou/vn-stage3-final-completed` | `checkpoints/stage3/` | best.pth + iter_4000.pth + final.pth |
-
-### Tải qua Kaggle API (khuyến nghị cho người dùng kỹ thuật)
+Các file `.pth` quá lớn nên không nằm trong git. Tải bằng một lệnh, không cần tài khoản
+(`run_demo.bat` cũng tự chạy lệnh này):
 
 ```bash
-# Cài kaggle CLI và đặt API token (~/.kaggle/kaggle.json)
-pip install kaggle
-
-# Trong thư mục gốc project, chạy:
-bash scripts/download_pretrained.sh
+python scripts/download_weights.py
 ```
 
-Script sẽ tải tất cả 4 dataset trên và sắp xếp vào đúng thư mục.
+## Các file được tải
+
+| File | Dung lượng | Nguồn |
+|------|-----------|-------|
+| `checkpoints/stage3/best.pth` | 422 MB | [GitHub Release v1.0](https://github.com/Vietpn1909/Image_Restore/releases/tag/v1.0), file `stage3_demo.pth` |
+| `checkpoints/stage2/best.pth` | 421 MB | [GitHub Release v1.0](https://github.com/Vietpn1909/Image_Restore/releases/tag/v1.0), file `stage2_demo.pth` |
+| `checkpoints/pretrained/GFPGANv1.4.pth` | 349 MB | [TencentARC/GFPGAN](https://github.com/TencentARC/GFPGAN/releases/tag/v1.3.0) |
+| `checkpoints/pretrained/RealESRGAN_x4plus.pth` | 67 MB | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0) |
+| `gfpgan/weights/detection_Resnet50_Final.pth` | 109 MB | [xinntao/facexlib](https://github.com/xinntao/facexlib/releases) |
+| `gfpgan/weights/parsing_parsenet.pth` | 85 MB | [xinntao/facexlib](https://github.com/xinntao/facexlib/releases) |
+
+Nếu tải tay, nhớ đổi `stage3_demo.pth` và `stage2_demo.pth` thành `best.pth` trong đúng thư mục.
+
+Hai file trên Release là bản gọn: giữ nguyên toàn bộ trọng số của mô hình phục chế, chỉ bỏ
+bộ phân biệt và trạng thái optimizer. Vì vậy chúng dùng được cho demo và đánh giá, nhưng
+không dùng để huấn luyện tiếp được.
 
 ## Khi nào dùng checkpoint nào
 
 | Mục đích | Checkpoint cần |
 |----------|----------------|
 | **Inference** trên ảnh đầu vào (demo, đánh giá cuối) | `stage3/best.pth` |
-| **Tiếp tục huấn luyện** từ Stage 3 | `stage3/iter_4000.pth` hoặc `stage3/final.pth` |
+| **Tiếp tục huấn luyện** từ Stage 3 | Checkpoint đầy đủ `stage3/iter_4000.pth` (không có trên Release) |
 | **So sánh ablation** với pipeline trung gian | `stage2/best.pth` |
-| **Chỉ chạy Degradation Encoder** | `stage1/best.pth` |
+| **Chỉ chạy Degradation Encoder** | `stage1/best.pth` (không có trên Release) |
 | **Khởi tạo huấn luyện từ pretrained gốc** | `pretrained/*.pth` |
 
 ## Lưu ý về forward path khi load checkpoint
