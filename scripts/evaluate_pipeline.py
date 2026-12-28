@@ -152,6 +152,28 @@ def collect_test_images(test_dir: str, n_samples: int = 200,
     return selected
 
 
+# Seed gốc cho bước tạo ảnh LQ của tập test. Khác 12345 (seed tập val trong
+# ValDataset) để hai tập không chung chuỗi ngẫu nhiên.
+TEST_DEG_SEED = 54321
+
+
+def degrade_test_image(deg_pipeline: VietnamDegradationPipeline,
+                       hq_np: np.ndarray, idx: int,
+                       base_seed: int = TEST_DEG_SEED):
+    """Sinh ảnh LQ tái lập được cho ảnh test thứ `idx`.
+
+    Pipeline suy giảm lấy số ngẫu nhiên từ hai nguồn: `deg_pipeline.rng`
+    (xác suất, cường độ, vị trí vết) và `np.random` toàn cục (nhiễu Gauss).
+    Đặt lại cả hai theo (base_seed + idx) trước mỗi ảnh — cùng cách với
+    ValDataset — để mọi script đánh giá (evaluate_pipeline, ablation A/B,
+    sota_comparison) và mọi lần chạy nhận đúng cùng một ảnh LQ.
+    """
+    seed = base_seed + idx
+    deg_pipeline.rng.seed(seed)
+    np.random.seed(seed)
+    return deg_pipeline(hq_np.copy())
+
+
 def run_evaluation(
     stage2_ckpt: str,
     stage3_ckpt: str,
@@ -240,8 +262,8 @@ def run_evaluation(
                     (image_size, image_size), Image.BILINEAR)
                 hq_np = np.array(hq_img).astype(np.float32) / 255.0  # (H, W, 3)
                 
-                # Apply degradation
-                lq_np, _ = deg_pipeline(hq_np.copy())
+                # Apply degradation (seed cố định theo idx → tái lập được)
+                lq_np, _ = degrade_test_image(deg_pipeline, hq_np, i)
                 
                 # Convert to tensor
                 hq_t = torch.from_numpy(hq_np).permute(2, 0, 1).unsqueeze(0).to(device)

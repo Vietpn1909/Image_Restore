@@ -49,6 +49,7 @@ from src.utils.gfpgan_import_fix import assert_gfpgan_available
 
 from scripts.evaluate_pipeline import (
     psnr, ssim, LPIPSMetric, IDSimMetric, collect_test_images,
+    degrade_test_image,
 )
 
 
@@ -225,7 +226,8 @@ def run_ablation_B(
                 hq_img = Image.open(img_path).convert('RGB').resize(
                     (image_size, image_size), Image.BILINEAR)
                 hq_np = np.array(hq_img).astype(np.float32) / 255.0
-                lq_np, _ = deg_pipeline(hq_np.copy())
+                # Seed cố định theo idx, cùng LQ với evaluate_pipeline
+                lq_np, _ = degrade_test_image(deg_pipeline, hq_np, i)
                 
                 hq_t = torch.from_numpy(hq_np).permute(2, 0, 1).unsqueeze(0).to(device)
                 lq_t = torch.from_numpy(lq_np).permute(2, 0, 1).unsqueeze(0).to(device)

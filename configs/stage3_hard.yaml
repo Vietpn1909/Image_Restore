@@ -1,12 +1,20 @@
 # ============================================================
 # STAGE 3 — HARD FINE-TUNING (5 cải tiến)
 # ============================================================
-# Bám sát thiết kế Ch3 + 5 cải tiến tăng khả thi:
+# Cấu hình ĐÃ CHẠY cho checkpoint stage3/best.pth (iter 4000, 96.74M tham số học).
+# 5 cải tiến (khớp Bảng 5.8 báo cáo):
 #   1. Mix source dataset: 50% UTKFace Asian + 50% FFHQ subset
 #   2. Mix degradation: 70% hard + 30% medium (anti-shock)
-#   3. EMA weights (decay 0.999) cho Generator
-#   4. R1 gradient penalty cho Discriminator (lazy, every 16 step)
+#   3. R1 gradient penalty cho Discriminator (lazy, every 16 step)
+#   4. Đóng băng Discriminator 500 iter đầu
 #   5. Save every 500 iter (10 candidates)
+#
+# Giảm so với thiết kế gốc vì OOM trên T4 15GB (docs/experiments_log.md):
+#   - Real-ESRGAN mở khóa 12/23 RRDB cuối (thay vì 23)
+#   - Tắt EMA
+# Lưu ý: lần chạy thật còn dùng forward "bỏ qua phóng to" (monkey-patch
+# forward_generator_lowvram trong notebooks/doantrainstage3_setup.ipynb).
+# Chạy trainer_stage3.py mà không có patch đó sẽ dùng forward phóng to đầy đủ.
 # ============================================================
 
 stage: 3
@@ -33,7 +41,7 @@ data:
 model:
   real_esrgan:
     pretrained: ""                  # OVERRIDE
-    unfreeze_n: 23                  # Full unfreeze all RRDB
+    unfreeze_n: 12                  # 12/23 RRDB cuối (23 bị OOM trên T4 15GB)
   gfpgan:
     pretrained: ""                  # OVERRIDE
     unfreeze_strategy: "full"       # "full" hoặc "last_n" (fallback OOM)
@@ -82,9 +90,9 @@ train:
   mixed_precision: true
   seed: 42
   freeze_d_first_iters: 500
-  # MỚI: EMA
+  # EMA tắt trong lần chạy thật (thiếu VRAM). Bật lại khi GPU đủ bộ nhớ.
   ema:
-    enable: true
+    enable: false
     decay: 0.999
 
 log:

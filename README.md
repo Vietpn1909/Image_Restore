@@ -3,7 +3,21 @@
 
 **Tên đề tài**: Nghiên cứu và phát triển hệ thống phục chế ảnh chân dung cũ dựa trên học sâu, kết hợp Real-ESRGAN, GFPGAN và mô-đun tăng cường khuôn mặt dựa trên Transformer với chiến lược fine-tuning đa giai đoạn và học thích nghi suy giảm.
 
+**Học phần**: IT5413 – Mô hình tạo sinh hình ảnh và video (bài tập lớn)
 
+**Giảng viên hướng dẫn**: Thầy Đặng Tuấn Linh, Thầy Trần Nguyên Ngọc
+
+**Nhóm thực hiện**:
+
+| Thành viên | Phần phụ trách |
+|------------|----------------|
+| Phạm Nguyên Việt | Huấn luyện mô hình phục chế |
+| Hoàng Đức Cường | Dữ liệu |
+| Nguyễn Quang Vinh | Nhận diện hư hại |
+| Phạm Gia Khiêm | Tích hợp và demo |
+| Phạm Nguyễn Hùng Nguyên | Đánh giá thực nghiệm |
+
+**Nguồn gốc dự án**: nhóm thực hiện dự án này trong một môn học trước. Đặng Thành Tựu đã mượn lại để làm đồ án tốt nghiệp ("Nghiên cứu và phát triển hệ thống phục chế ảnh chân dung cũ ứng dụng học sâu", Đại học Bách khoa Hà Nội, 06/2026). Bản hiện tại được nhóm tiếp tục sử dụng cho học phần IT5413.
 
 ---
 

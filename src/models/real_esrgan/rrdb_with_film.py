@@ -147,7 +147,7 @@ REFERENCES
 [3] Perez et al., "FiLM: Visual Reasoning with a General Conditioning Layer",
     AAAI 2018.
 
-Author: Đặng Thành Tựu
+Author: Nhóm Phạm Nguyên Việt (xem README.md)
 """
 from __future__ import annotations
 

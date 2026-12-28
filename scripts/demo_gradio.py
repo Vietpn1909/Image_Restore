@@ -429,10 +429,14 @@ def build_interface(restorer: MultiMethodRestorer, degrader: DegradationSimulato
     intro_md = f"""
     # Hệ thống phục chế ảnh chân dung cũ Việt Nam
 
-    Demo tương tác cho đồ án tốt nghiệp:
-    *"Nghiên cứu và phát triển hệ thống phục chế ảnh chân dung cũ ứng dụng học sâu"*
+    Demo tương tác cho bài tập lớn học phần IT5413 – Mô hình tạo sinh hình ảnh và video:
+    *"Phục chế ảnh chân dung cũ bằng mô hình tạo sinh"*
 
-    **SV**: Đặng Thành Tựu (MSSV 20225951) | **GVHD**: TS. Trịnh Văn Chiến
+    **Nhóm thực hiện**: Phạm Nguyên Việt (20250751E), Hoàng Đức Cường (20225698E),
+    Nguyễn Quang Vinh (20250752E), Phạm Gia Khiêm (20260037E), Phạm Nguyễn Hùng Nguyên (20260082E)
+
+    **GVHD**: Thầy Đặng Tuấn Linh, Thầy Trần Nguyên Ngọc
+
     **Thiết bị đang chạy**: `{device.upper()}`
     """
 

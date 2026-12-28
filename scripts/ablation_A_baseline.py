@@ -14,8 +14,8 @@ Mục đích: đo mức "sàn" khi chỉ ghép 2 pretrained model lại, không 
 
 QUAN TRỌNG — fair comparison:
     Script dùng CÙNG hàm collect_test_images(seed=42) như evaluate_pipeline.py
-    và CÙNG cách degrade (float input, RNG nội bộ tự increment) để fair
-    compare với Stage 2/3 metric đã có.
+    và CÙNG hàm degrade_test_image (seed cố định theo idx) nên nhận đúng
+    cùng ảnh LQ với Stage 2/3 eval và sota_comparison.
 
 Cách dùng:
     # Trong notebook Kaggle (sau khi sys.path đã có project):
@@ -47,8 +47,10 @@ from src.utils.gfpgan_import_fix import assert_gfpgan_available
 
 # Reuse các hàm metric + collect_test_images từ evaluate_pipeline.py
 from scripts.evaluate_pipeline import (
-    psnr, ssim, LPIPSMetric, IDSimilarityMetric, collect_test_images,
+    psnr, ssim, LPIPSMetric, collect_test_images, degrade_test_image,
 )
+# evaluate_pipeline.py đặt tên lớp này là IDSimMetric
+from scripts.evaluate_pipeline import IDSimMetric as IDSimilarityMetric
 
 
 # ────────────────────────────── Ablation A model ──────────────────────────────
@@ -171,7 +173,10 @@ class AblationABaseline(torch.nn.Module):
         # ── Blend: Gaussian mask đơn giản ──
         # mask = 1 ở vùng mặt → lấy face_out
         # mask = 0 ở vùng nền → lấy bg_out
-        final = self.face_mask * face_out + (1 - self.face_mask) * bg_out
+        # Buffer tạo trên CPU, model không .to(device) → đưa mask về đúng
+        # device/dtype như ablation_B_film.py
+        mask = self.face_mask.to(device=face_out.device, dtype=face_out.dtype)
+        final = mask * face_out + (1 - mask) * bg_out
         return final.clamp(0, 1)
     
     def forward(self, lq_256):
@@ -239,8 +244,8 @@ def run_ablation_A(
                     (image_size, image_size), Image.BILINEAR)
                 hq_np = np.array(hq_img).astype(np.float32) / 255.0
                 
-                # Degrade
-                lq_np, _ = deg_pipeline(hq_np.copy())
+                # Degrade (seed cố định theo idx, cùng LQ với evaluate_pipeline)
+                lq_np, _ = degrade_test_image(deg_pipeline, hq_np, i)
                 
                 # To tensor
                 hq_t = torch.from_numpy(hq_np).permute(2, 0, 1).unsqueeze(0).to(device)
